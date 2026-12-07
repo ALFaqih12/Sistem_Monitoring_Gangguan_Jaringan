@@ -176,9 +176,27 @@
       <div v-if="rules?.meta?.last_page > 1" class="pagination-wrapper">
         <div class="pagination-info">Halaman {{ rules?.meta?.current_page }} dari {{ rules?.meta?.last_page }} — Total {{ rules?.meta?.total }} rule</div>
         <ul class="pagination">
-          <li v-for="link in (rules?.links ?? [])" :key="link.label">
-            <Link v-if="link.url" :href="link.url" :class="{ active: link.active }">{{ link.label }}</Link>
-            <span v-else :class="{ active: link.active }" class="pagination-disabled">{{ link.label }}</span>
+          <!-- Previous button -->
+          <li>
+            <Link v-if="rules.meta.current_page > 1" :href="buildPageUrl(rules.meta.current_page - 1)">
+              &laquo; Previous
+            </Link>
+            <span v-else class="pagination-disabled">&laquo; Previous</span>
+          </li>
+          
+          <!-- Sliding page numbers -->
+          <li v-for="page in visiblePages" :key="page">
+            <Link :href="buildPageUrl(page)" :class="{ active: page === rules.meta.current_page }">
+              {{ page }}
+            </Link>
+          </li>
+          
+          <!-- Next button -->
+          <li>
+            <Link v-if="rules.meta.current_page < rules.meta.last_page" :href="buildPageUrl(rules.meta.current_page + 1)">
+              Next &raquo;
+            </Link>
+            <span v-else class="pagination-disabled">Next &raquo;</span>
           </li>
         </ul>
       </div>
@@ -187,7 +205,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { Head, Link, useForm, router, usePage } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -199,6 +217,33 @@ const props = defineProps({
 const page = usePage();
 const searchText = ref(props.search);
 const isFormOpen = ref(false);
+
+// Sliding window pagination - show max 9 page numbers
+const WINDOW_SIZE = 9;
+
+const visiblePages = computed(() => {
+  if (!props.rules?.meta?.last_page) return [];
+  
+  const currentPage = props.rules.meta.current_page;
+  const totalPages = props.rules.meta.last_page;
+  
+  const currentWindow = Math.floor((currentPage - 1) / WINDOW_SIZE);
+  const startPage = currentWindow * WINDOW_SIZE + 1;
+  const endPage = Math.min(startPage + WINDOW_SIZE - 1, totalPages);
+  
+  const pages = [];
+  for (let i = startPage; i <= endPage; i++) {
+    pages.push(i);
+  }
+  
+  return pages;
+});
+
+function buildPageUrl(page) {
+  const params = new URLSearchParams({ page });
+  if (searchText.value) params.set('search', searchText.value);
+  return `/rules?${params.toString()}`;
+}
 
 // Form untuk create rule baru
 const createForm = useForm({

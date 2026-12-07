@@ -48,6 +48,12 @@
         @endif
     </div>
 
+    @if ($isLimited)
+    <div style="background: #dc3545; color: white; padding: 10px; margin-bottom: 15px; border-radius: 4px; font-weight: bold; text-align: center;">
+        ⚠️ PERHATIAN: Menampilkan {{ $maxPdfRecords }} dari {{ $totalRecords }} records. Gunakan Export Excel untuk data lengkap.
+    </div>
+    @endif
+
     @if ($logs->count() > 0)
         <table>
             <thead>

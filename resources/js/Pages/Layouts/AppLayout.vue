@@ -7,8 +7,8 @@
     <!-- SIDEBAR KIRI -->
     <div class="sidebar">
       <div class="sidebar-header">
-        <h3>Siwa Network</h3>
-        <p class="sidebar-subtitle">Sistem Pakar Forward Chaining Jaringan</p>
+        <img :src="'/images/logo_siwa.png'" alt="SIWA Network" class="auth-logo" />
+        <p class="sidebar-subtitle">Sistem Pakar Forward Chaining <br> Gangguan Jaringan</p>
       </div>
       <ul class="sidebar-menu">
         <li>
@@ -122,7 +122,7 @@ async function handleLogout() {
 .sidebar {
   width: var(--sidebar-width);
   flex-shrink: 0;
-  background: linear-gradient(180deg, #2c3e50 0%, #1a252f 100%);
+  background-color: #f7f9ff;
   color: var(--color-sidebar-text);
   height: 100vh;
   padding-top: 24px;
@@ -130,10 +130,19 @@ async function handleLogout() {
   position: sticky;
   top: 0;
 }
+
+.auth-logo {
+  width: 200px;
+  height: auto;
+  max-width: 100%;
+  margin: 0 auto 10px auto;
+  display: block;
+  object-fit: contain;
+}
+
 .sidebar-header {
   text-align: center;
   padding-bottom: 24px;
-  margin-bottom: 24px;
 }
 .sidebar-header h3 {
   color: var(--color-primary);
@@ -143,7 +152,7 @@ async function handleLogout() {
 }
 .sidebar-subtitle {
   font-size: var(--font-size-xs);
-  color: whitesmoke;
+  color: black;
   margin-top: 4px;
 }
 .sidebar-menu {
@@ -158,7 +167,7 @@ async function handleLogout() {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: var(--color-sidebar-text);
+  color: black;
   text-decoration: none;
   padding: 12px 24px;
   transition: var(--transition);
@@ -169,12 +178,12 @@ async function handleLogout() {
 }
 .sidebar-menu a:hover {
   background: rgba(52, 152, 219, 0.08);
-  border-left: 3px solid var(--color-primary);
+  border-left: 5px solid var(--color-primary);
   opacity: 1;
 }
 .sidebar-menu a.active {
   background: rgba(52, 152, 219, 0.12);
-  border-left: 3px solid var(--color-primary);
+  border-left: 5px solid var(--color-primary);
   color: var(--color-primary);
   font-weight: var(--font-weight-bold);
   opacity: 1;
@@ -204,7 +213,7 @@ async function handleLogout() {
 .main-content {
   flex: 1;
   min-width: 0;
-  background-color: var(--color-bg);
+  background-color: #ebeef4;
   padding: 2rem;
 }
 .content-wrapper {

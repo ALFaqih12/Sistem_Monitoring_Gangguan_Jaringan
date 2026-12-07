@@ -76,6 +76,7 @@ Route::middleware('auth')->group(function () {
     // Routes untuk Modul Report Gangguan
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export-pdf', [ReportController::class, 'exportPdf'])->name('reports.export-pdf');
+    Route::get('/reports/export-excel', [ReportController::class, 'exportExcel'])->name('reports.export-excel');
     Route::delete('/reports/clear-all', [ReportController::class, 'clearAll'])->name('reports.clear');
     Route::get('/api/reports/stats-today', [ReportController::class, 'statsToday']);
 });

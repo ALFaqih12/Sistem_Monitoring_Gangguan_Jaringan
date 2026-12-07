@@ -40,7 +40,27 @@
       </div>
       <div class="filter-right">
         <button type="button" class="btn btn-secondary" @click="exportPdf">Export PDF</button>
+        <button type="button" class="btn btn-success" @click="exportExcel">Export Excel</button>
         <button type="button" class="btn btn-danger" @click="clearReports">Bersihkan Report</button>
+      </div>
+    </div>
+
+    <!-- Modal Konfirmasi Export PDF -->
+    <div v-if="showExportModal" class="modal-overlay" @click.self="showExportModal = false">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>⚠️ Peringatan Export PDF</h3>
+        </div>
+        <div class="modal-body">
+          <p>Data terlalu banyak untuk PDF (<strong>{{ totalRecords }} records</strong>).</p>
+          <p>PDF akan dibatasi <strong>100 data pertama</strong> saja.</p>
+          <p>Untuk mendapatkan semua data, gunakan <strong>Export Excel</strong>.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" @click="confirmExportPdf">Lanjut Export PDF (100 pertama)</button>
+          <button type="button" class="btn btn-success" @click="confirmExportExcel">Export Excel (Semua Data)</button>
+          <button type="button" class="btn btn-ghost" @click="showExportModal = false">Batal</button>
+        </div>
       </div>
     </div>
 
@@ -88,9 +108,31 @@
       <div v-if="reports?.last_page > 1" class="pagination-wrapper">
         <div class="pagination-info">Halaman {{ reports.current_page }} dari {{ reports.last_page }} — Total {{ reports.total }} report</div>
         <ul class="pagination">
-          <li v-for="link in (reports?.links ?? [])" :key="link.label">
-            <Link v-if="link.url" :href="link.url" :class="{ active: link.active }">{{ link.label }}</Link>
-            <span v-else class="pagination-disabled">{{ link.label }}</span>
+          <!-- Previous button -->
+          <li>
+            <Link v-if="reports.current_page > 1" :href="buildPageUrl(reports.current_page - 1)" class="pagination-link">
+              &laquo; Previous
+            </Link>
+            <span v-else class="pagination-disabled">&laquo; Previous</span>
+          </li>
+          
+          <!-- Sliding page numbers (max 9 visible) -->
+          <li v-for="page in visiblePages" :key="page">
+            <Link 
+              :href="buildPageUrl(page)"
+              :class="{ active: page === reports.current_page }"
+              class="pagination-link"
+            >
+              {{ page }}
+            </Link>
+          </li>
+          
+          <!-- Next button -->
+          <li>
+            <Link v-if="reports.current_page < reports.last_page" :href="buildPageUrl(reports.current_page + 1)" class="pagination-link">
+              Next &raquo;
+            </Link>
+            <span v-else class="pagination-disabled">Next &raquo;</span>
           </li>
         </ul>
       </div>
@@ -99,7 +141,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -107,6 +149,7 @@ const props = defineProps({
   search: { type: String, default: '' },
   dateFrom: { type: String, default: '' },
   dateTo: { type: String, default: '' },
+  totalRecords: { type: Number, default: 0 },
 });
 
 const searchText = ref(props.search);
@@ -114,6 +157,40 @@ const dateFrom = ref(props.dateFrom);
 const dateTo = ref(props.dateTo);
 const statusFilter = ref('');
 const todayStats = ref({ total: 0, sent: 0, failed: 0 });
+const showExportModal = ref(false);
+
+// Sliding window pagination - show max 9 page numbers
+const WINDOW_SIZE = 9;
+
+const visiblePages = computed(() => {
+  if (!props.reports?.last_page) return [];
+  
+  const currentPage = props.reports.current_page;
+  const totalPages = props.reports.last_page;
+  
+  // Calculate which window the current page belongs to
+  const currentWindow = Math.floor((currentPage - 1) / WINDOW_SIZE);
+  const startPage = currentWindow * WINDOW_SIZE + 1;
+  const endPage = Math.min(startPage + WINDOW_SIZE - 1, totalPages);
+  
+  // Generate array of page numbers for this window
+  const pages = [];
+  for (let i = startPage; i <= endPage; i++) {
+    pages.push(i);
+  }
+  
+  return pages;
+});
+
+// Helper function to build pagination URL with filters
+function buildPageUrl(page) {
+  const params = new URLSearchParams({ page });
+  if (searchText.value) params.set('search', searchText.value);
+  if (dateFrom.value) params.set('date_from', dateFrom.value);
+  if (dateTo.value) params.set('date_to', dateTo.value);
+  if (statusFilter.value) params.set('status', statusFilter.value);
+  return `/reports?${params.toString()}`;
+}
 
 function applyFilters() {
   router.get('/reports', { 
@@ -133,6 +210,13 @@ function clearFilters() {
 }
 
 function exportPdf() {
+  // Check if data > 100, show modal
+  if (props.totalRecords > 100) {
+    showExportModal.value = true;
+    return;
+  }
+  
+  // Direct export if <= 100
   const params = {};
   if (searchText.value) params.search = searchText.value;
   if (dateFrom.value) params.date_from = dateFrom.value;
@@ -141,6 +225,37 @@ function exportPdf() {
   
   const qs = new URLSearchParams(params);
   window.location.href = `/reports/export-pdf?${qs.toString()}`;
+}
+
+function confirmExportPdf() {
+  // User confirmed, proceed with PDF (100 first)
+  showExportModal.value = false;
+  
+  const params = {};
+  if (searchText.value) params.search = searchText.value;
+  if (dateFrom.value) params.date_from = dateFrom.value;
+  if (dateTo.value) params.date_to = dateTo.value;
+  if (statusFilter.value) params.status = statusFilter.value;
+  
+  const qs = new URLSearchParams(params);
+  window.location.href = `/reports/export-pdf?${qs.toString()}`;
+}
+
+function confirmExportExcel() {
+  // User chose Excel instead
+  showExportModal.value = false;
+  exportExcel();
+}
+
+function exportExcel() {
+  const params = {};
+  if (searchText.value) params.search = searchText.value;
+  if (dateFrom.value) params.date_from = dateFrom.value;
+  if (dateTo.value) params.date_to = dateTo.value;
+  if (statusFilter.value) params.status = statusFilter.value;
+  
+  const qs = new URLSearchParams(params);
+  window.location.href = `/reports/export-excel?${qs.toString()}`;
 }
 
 function clearReports() {
@@ -192,4 +307,48 @@ onMounted(async () => {
 .badge-success { background: var(--color-success-bg); color: var(--color-success); }
 .badge-danger { background: var(--color-danger-bg); color: var(--color-danger); }
 .badge-secondary { background: #f4f6f9; color: var(--color-text-muted); }
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+.modal-box {
+  background: var(--color-card);
+  border-radius: var(--radius-sm);
+  padding: 24px;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+.modal-header h3 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--color-danger);
+}
+.modal-body {
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+.modal-body p {
+  margin-bottom: 12px;
+}
+.modal-footer {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.modal-footer .btn {
+  flex: 1;
+  min-width: 120px;
+}
 </style>

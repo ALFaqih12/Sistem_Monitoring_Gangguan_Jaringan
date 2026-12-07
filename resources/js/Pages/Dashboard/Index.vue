@@ -363,7 +363,7 @@ onUnmounted(() => {
   max-width: 1400px;
   margin: 0 auto;
   padding: 24px;
-  background: #f4f6f9;
+  background: #ebeef4;
 }
 
 /* 1. Dashboard Title */

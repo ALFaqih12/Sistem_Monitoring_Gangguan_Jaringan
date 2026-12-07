@@ -141,9 +141,27 @@
         <div v-if="devices?.meta?.last_page > 1" class="pagination-wrapper">
           <div class="pagination-info">Halaman {{ devices?.meta?.current_page }} dari {{ devices?.meta?.last_page }} — Total {{ devices?.meta?.total }} data</div>
           <ul class="pagination">
-            <li v-for="link in (devices?.links ?? [])" :key="link.label">
-              <Link v-if="link.url" :href="link.url" :class="{ active: link.active }">{{ link.label }}</Link>
-              <span v-else :class="{ active: link.active }" class="pagination-disabled">{{ link.label }}</span>
+            <!-- Previous button -->
+            <li>
+              <Link v-if="devices.meta.current_page > 1" :href="buildPageUrl(devices.meta.current_page - 1)">
+                &laquo; Previous
+              </Link>
+              <span v-else class="pagination-disabled">&laquo; Previous</span>
+            </li>
+            
+            <!-- Sliding page numbers -->
+            <li v-for="page in visiblePages" :key="page">
+              <Link :href="buildPageUrl(page)" :class="{ active: page === devices.meta.current_page }">
+                {{ page }}
+              </Link>
+            </li>
+            
+            <!-- Next button -->
+            <li>
+              <Link v-if="devices.meta.current_page < devices.meta.last_page" :href="buildPageUrl(devices.meta.current_page + 1)">
+                Next &raquo;
+              </Link>
+              <span v-else class="pagination-disabled">Next &raquo;</span>
             </li>
           </ul>
         </div>
@@ -391,6 +409,33 @@ const props = defineProps({
 });
 
 const page = usePage();
+
+// Sliding window pagination - show max 9 page numbers
+const WINDOW_SIZE = 9;
+
+const visiblePages = computed(() => {
+  if (!props.devices?.meta?.last_page) return [];
+  
+  const currentPage = props.devices.meta.current_page;
+  const totalPages = props.devices.meta.last_page;
+  
+  const currentWindow = Math.floor((currentPage - 1) / WINDOW_SIZE);
+  const startPage = currentWindow * WINDOW_SIZE + 1;
+  const endPage = Math.min(startPage + WINDOW_SIZE - 1, totalPages);
+  
+  const pages = [];
+  for (let i = startPage; i <= endPage; i++) {
+    pages.push(i);
+  }
+  
+  return pages;
+});
+
+function buildPageUrl(page) {
+  const params = new URLSearchParams({ page });
+  if (searchText.value) params.set('search', searchText.value);
+  return `/devices?${params.toString()}`;
+}
 
 // Manual Add Form (existing)
 const form = useForm({

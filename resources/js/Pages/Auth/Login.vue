@@ -27,7 +27,7 @@ function submit() {
     <div class="auth-card">
       <!-- Header -->
       <div class="auth-header">
-        <h1>SIWA Network</h1>
+        <img :src="'/images/logo_siwa.png'" alt="SIWA Network" class="auth-logo" />
         <p class="subtitle">Sistem Pakar Forward Chaining Gangguan Jaringan</p>
       </div>
       
@@ -115,12 +115,14 @@ function submit() {
   margin-bottom: 36px;
 }
 
-.auth-header h1 {
-  margin: 0 0 10px 0;
-  font-size: 32px;
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text);
-  letter-spacing: -0.5px;
+/* Logo styling - menggantikan h1 */
+.auth-logo {
+  width: 270px;
+  height: auto;
+  max-width: 100%;
+  margin: 0 auto 10px auto;
+  display: block;
+  object-fit: contain;
 }
 
 .subtitle {
