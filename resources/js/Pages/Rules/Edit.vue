@@ -7,13 +7,12 @@
   <div class="page-container">
     <div class="page-header">
       <h2>Edit Rule: {{ rule.name }}</h2>
-      <Link href="/rules" class="btn btn-secondary">Kembali</Link>
     </div>
-
+    
     <div v-if="Object.keys(page.props.errors || {}).length" class="alert alert-error">
       <div v-for="(msg, field) in page.props.errors" :key="field">{{ msg }}</div>
     </div>
-
+    
     <div class="card">
       <form @submit.prevent="submit" class="form">
         <div class="form-group">
@@ -57,38 +56,38 @@
         <div class="form-group">
           <label>Kondisi Rule (IF Condition) <span class="required">*</span></label>
           <p class="form-hint text-muted">Minimal 1 kondisi. Jika lebih dari 1, kondisi akan dihubungkan dengan AND.</p>
-
+          
           <div class="conditions-wrapper">
             <div
-              v-for="(c, i) in form.conditions"
-              :key="i"
-              class="condition-card"
+            v-for="(c, i) in form.conditions"
+            :key="i"
+            class="condition-card"
             >
-              <div class="condition-header">
-                <span class="condition-label">Kondisi {{ i + 1 }}</span>
-                <button
-                  v-if="form.conditions.length > 1"
-                  type="button"
-                  class="btn btn-ghost btn-sm"
-                  @click="removeCondition(i)"
-                >Hapus</button>
+            <div class="condition-header">
+              <span class="condition-label">Kondisi {{ i + 1 }}</span>
+              <button
+              v-if="form.conditions.length > 1"
+              type="button"
+              class="btn btn-ghost btn-sm"
+              @click="removeCondition(i)"
+              >Hapus</button>
+            </div>
+            <div class="condition-fields">
+              <div class="field-group">
+                <label>Parameter</label>
+                <select v-model="c.parameter" required>
+                  <option value="bandwidth">Bandwidth</option>
+                  <option value="latency">Latency</option>
+                  <option value="packet_loss">Packet Loss</option>
+                </select>
               </div>
-              <div class="condition-fields">
-                <div class="field-group">
-                  <label>Parameter</label>
-                  <select v-model="c.parameter" required>
-                    <option value="bandwidth">Bandwidth</option>
-                    <option value="latency">Latency</option>
-                    <option value="packet_loss">Packet Loss</option>
-                  </select>
-                </div>
-                <div class="field-group">
-                  <label>Operator</label>
-                  <select v-model="c.operator" required>
-                    <option value=">">></option>
-                    <option value="<"><</option>
-                    <option value=">=">>=</option>
-                    <option value="<="><=</option>
+              <div class="field-group">
+                <label>Operator</label>
+                <select v-model="c.operator" required>
+                  <option value=">">></option>
+                  <option value="<"><</option>
+                  <option value=">=">>=</option>
+                  <option value="<="><=</option>
                     <option value="=">=</option>
                   </select>
                 </div>
@@ -99,11 +98,12 @@
               </div>
             </div>
           </div>
-
+          
           <button type="button" class="btn btn-secondary" @click="addCondition">+ Tambah Kondisi</button>
         </div>
-
+        
         <div class="form-actions">
+          <Link href="/rules" class="btn btn-secondary">Kembali</Link>
           <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
         </div>
       </form>

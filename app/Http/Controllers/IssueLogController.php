@@ -11,20 +11,11 @@ class IssueLogController extends Controller
     /**
      * Menampilkan halaman Log Gangguan dengan pencarian dan scrollable table.
      *
-     * Default filter: 7 hari terakhir jika tidak ada filter tanggal manual.
-     * User bisa clear filter untuk lihat semua data atau set custom date range.
+     * Tampilkan semua log tanpa filter tanggal default.
      */
     public function index(Request $request)
     {
         $search = $request->input('search');
-        $dateFrom = $request->input('date_from');
-        $dateTo = $request->input('date_to');
-
-        // Default filter: 7 hari terakhir jika user tidak set date filter
-        $isDefaultFilter = !$dateFrom && !$dateTo;
-        if ($isDefaultFilter) {
-            $dateFrom = now()->subDays(7)->format('Y-m-d');
-        }
 
         $logs = IssueLog::with(['device', 'rule.conditions'])
             ->when($search, function ($query, $search) {
@@ -37,12 +28,6 @@ class IssueLogController extends Controller
                            ->orWhere('name', 'like', "%{$search}%");
                     });
                 });
-            })
-            ->when($dateFrom, function ($query, $dateFrom) {
-                $query->whereDate('detected_at', '>=', $dateFrom);
-            })
-            ->when($dateTo, function ($query, $dateTo) {
-                $query->whereDate('detected_at', '<=', $dateTo);
             })
             ->latest('detected_at')
             ->get();
@@ -56,9 +41,6 @@ class IssueLogController extends Controller
             'logs' => $logs,
             'total' => $total,
             'search' => $search,
-            'dateFrom' => $request->input('date_from'), // Original input (bukan yang di-override)
-            'dateTo' => $dateTo,
-            'isDefaultFilter' => $isDefaultFilter,
         ]);
     }
 
@@ -66,19 +48,11 @@ class IssueLogController extends Controller
      * API endpoint — kembalikan log gangguan sebagai JSON untuk auto-refresh UI.
      *
      * Response berisi data log tanpa pagination (scrollable table).
-     * Default filter: 7 hari terakhir jika tidak ada date filter.
+     * Tampilkan semua log tanpa filter tanggal.
      */
     public function indexApi(Request $request)
     {
         $search = $request->input('search');
-        $dateFrom = $request->input('date_from');
-        $dateTo = $request->input('date_to');
-
-        // Default filter: 7 hari terakhir jika user tidak set date filter
-        $isDefaultFilter = !$dateFrom && !$dateTo;
-        if ($isDefaultFilter) {
-            $dateFrom = now()->subDays(7)->format('Y-m-d');
-        }
 
         $logs = IssueLog::with(['device', 'rule.conditions'])
             ->when($search, function ($query, $search) {
@@ -91,12 +65,6 @@ class IssueLogController extends Controller
                            ->orWhere('name', 'like', "%{$search}%");
                     });
                 });
-            })
-            ->when($dateFrom, function ($query, $dateFrom) {
-                $query->whereDate('detected_at', '>=', $dateFrom);
-            })
-            ->when($dateTo, function ($query, $dateTo) {
-                $query->whereDate('detected_at', '<=', $dateTo);
             })
             ->latest('detected_at')
             ->get();
@@ -146,11 +114,8 @@ class IssueLogController extends Controller
         return response()->json([
             'data' => $formattedLogs->values()->all(),
             'total' => $logs->count(),
-            'isDefaultFilter' => $isDefaultFilter,
             'filters' => [
                 'search' => $search,
-                'date_from' => $request->input('date_from'), // Original input
-                'date_to' => $dateTo,
             ],
             'updated_at' => now()->toDateTimeString(),
         ]);

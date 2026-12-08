@@ -8,13 +8,12 @@
   <div class="page-container">
     <div class="page-header">
       <h2>Edit Data Target Device</h2>
-      <Link href="/devices" class="btn btn-secondary">Kembali</Link>
     </div>
-
+    
     <div v-if="Object.keys(page.props.errors || {}).length" class="alert alert-error">
       <div v-for="(msg, field) in page.props.errors" :key="field">{{ msg }}</div>
     </div>
-
+    
     <div class="card">
       <form @submit.prevent="submit" class="form">
         <div class="form-group">
@@ -51,8 +50,9 @@
           <label>URL Maps Lokasi</label>
           <input type="url" v-model="form.maps_url" placeholder="https://maps.google.com/..." />
         </div>
-
+        
         <div class="form-actions">
+          <Link href="/devices" class="btn btn-secondary">Kembali</Link>
           <button type="submit" class="btn btn-primary" :disabled="!canSubmit">Simpan Perubahan</button>
         </div>
       </form>

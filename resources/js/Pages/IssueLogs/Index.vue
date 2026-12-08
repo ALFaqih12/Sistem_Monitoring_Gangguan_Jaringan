@@ -13,14 +13,8 @@
       <button class="btn btn-ghost btn-sm" @click="refreshLogs">Refresh Manual</button>
     </div>
 
-    <!-- Filter bar dengan date filter di kiri dan search di kanan -->
+    <!-- Filter bar dengan search -->
     <div class="filter-bar">
-      <div class="filter-left">
-        <input v-model="dateFrom" type="date" class="form-input" style="width: 160px;" />
-        <input v-model="dateTo" type="date" class="form-input" style="width: 160px;" />
-        <button type="button" class="btn btn-secondary btn-sm" @click="applyDateFilter">Filter</button>
-        <button type="button" class="btn btn-ghost btn-sm" @click="clearDateFilter">Clear</button>
-      </div>
       <div class="filter-right">
         <input
           v-model="searchText"
@@ -113,18 +107,12 @@ const props = defineProps({
   logs: { type: [Array, Object], default: () => [] },
   total: { type: Number, default: 0 },
   search: { type: String, default: '' },
-  dateFrom: { type: String, default: '' },
-  dateTo: { type: String, default: '' },
-  isDefaultFilter: { type: Boolean, default: false },
 });
 
 const page = usePage();
 
 const searchText = ref(props.search);
-const dateFrom = ref(props.dateFrom);
-const dateTo = ref(props.dateTo);
 const total = ref(props.total);
-const isDefaultFilter = ref(props.isDefaultFilter);
 
 const isRefreshing = ref(false);
 const lastUpdated = ref('-');
@@ -156,8 +144,6 @@ async function refreshLogs() {
   isRefreshing.value = true;
   const params = new URLSearchParams();
   if (searchText.value) params.set('search', searchText.value);
-  if (dateFrom.value) params.set('date_from', dateFrom.value);
-  if (dateTo.value) params.set('date_to', dateTo.value);
 
   try {
     const res = await fetch(`/api/issue-logs?${params.toString()}`);
@@ -167,7 +153,6 @@ async function refreshLogs() {
     // Update page props dengan data baru
     page.props.logs = data.data;
     total.value = data.total;
-    isDefaultFilter.value = data.isDefaultFilter;
     lastUpdated.value = formatTime();
   } catch (e) {
     console.error('Gagal fetch issue logs:', e);
@@ -179,19 +164,11 @@ async function refreshLogs() {
 
 // Filter actions dengan Inertia router (full page reload dengan filter params)
 function doSearch() {
-  router.get('/issue-logs', { search: searchText.value, date_from: dateFrom.value, date_to: dateTo.value });
+  router.get('/issue-logs', { search: searchText.value });
 }
 function clearSearch() {
   searchText.value = '';
-  router.get('/issue-logs', { date_from: dateFrom.value, date_to: dateTo.value });
-}
-function applyDateFilter() {
-  router.get('/issue-logs', { search: searchText.value, date_from: dateFrom.value, date_to: dateTo.value });
-}
-function clearDateFilter() {
-  dateFrom.value = '';
-  dateTo.value = '';
-  router.get('/issue-logs', { search: searchText.value });
+  router.get('/issue-logs');
 }
 
 // Auto-refresh setup: refresh setiap 60 detik
@@ -244,19 +221,12 @@ lastUpdated.value = formatTime();
   100% { opacity: 1; }
 }
 
-/* Filter bar dengan date filter kiri dan search kanan */
+/* Filter bar dengan search */
 .filter-bar {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 20px;
   margin-bottom: 20px;
-  flex-wrap: wrap;
-}
-.filter-left {
-  display: flex;
-  gap: 10px;
-  align-items: center;
   flex-wrap: wrap;
 }
 .filter-right {

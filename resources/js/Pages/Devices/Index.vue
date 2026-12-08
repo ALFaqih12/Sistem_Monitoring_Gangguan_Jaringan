@@ -938,6 +938,32 @@ tbody tr:nth-child(even):hover {
   padding: 24px;
 }
 
+.modal-body .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+.modal-body .form-group label {
+  font-size: 14px;
+  color: var(--color-text, #111827);
+}
+
+.modal-body .form-input {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 8px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
 .text-center {
   text-align: center;
 }
